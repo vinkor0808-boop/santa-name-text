@@ -3,7 +3,7 @@
 	"package": "dev.crystalcounter.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"EntityRendererMixin"
+		"PlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
