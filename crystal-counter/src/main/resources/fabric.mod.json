@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "crystalcounter",
+	"version": "${version}",
+	"name": "Crystal Counter",
+	"description": "Client-side: zählt, wie oft andere Spieler End Crystals platziert haben (wie ein Totem-Pop-Counter).",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.crystalcounter.CrystalCounter"]
+	},
+	"mixins": ["crystalcounter.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.11",
+		"fabric-api": "*"
+	}
+}

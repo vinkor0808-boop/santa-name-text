@@ -1,0 +1,30 @@
+name: crystal-counter
+
+on:
+  push:
+    paths:
+      - 'crystal-counter/**'
+      - '.github/workflows/crystal-counter.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crystal-counter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Mod bauen
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crystal-counter-jar
+          path: crystal-counter/build/libs/*.jar
