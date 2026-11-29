@@ -1,5 +1,6 @@
 package dev.crystalcounter.mixin;
 
+import dev.crystalcounter.CrystalConfig;
 import dev.crystalcounter.CrystalCounter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlayerMixin {
 	@Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
 	private void crystalcounter$appendCount(CallbackInfoReturnable<Component> cir) {
-		if (!CrystalCounter.nametagEnabled) return;
+		if (!CrystalConfig.get().nametagEnabled) return;
 		Player self = (Player) (Object) this;
 		if (!self.level().isClientSide()) return;
 		int count = CrystalCounter.getCount(self.getUUID());

@@ -1,6 +1,8 @@
 package dev.crystalcounter;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.crystalcounter.ui.CrystalMenuScreen;
+import dev.crystalcounter.ui.HudEditorScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -8,15 +10,20 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +42,8 @@ import java.util.UUID;
  */
 public class CrystalCounter implements ClientModInitializer {
 	public static final String MOD_ID = "crystalcounter";
+	public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
+	public static String VERSION = "?";
 
 	/** Max distance (eyes -> crystal) at which a player can have placed a crystal. */
 	private static final double PLACE_REACH = 6.5;
@@ -47,15 +56,16 @@ public class CrystalCounter implements ClientModInitializer {
 	private static final Map<UUID, String> NAMES = new HashMap<>();
 	private static final Set<UUID> DEAD = new HashSet<>();
 
-	public static boolean hudEnabled = true;
-	public static boolean nametagEnabled = true;
-	public static boolean deathMessages = true;
-	public static boolean countSelf = true;
-
 	private static int graceTicks = 0;
+	private static Screen pendingScreen;
 
 	@Override
 	public void onInitializeClient() {
+		VERSION = FabricLoader.getInstance().getModContainer(MOD_ID)
+				.map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("?");
+		CrystalConfig.load();
+		Keybinds.register();
+
 		ClientEntityEvents.ENTITY_LOAD.register(CrystalCounter::onEntityLoad);
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -65,9 +75,7 @@ public class CrystalCounter implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(CrystalCounter::onTick);
 
-		HudElementRegistry.addLast(
-				net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
-				CrystalHud::render);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), CrystalHud::render);
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
 				ClientCommandManager.literal("crystals")
@@ -75,29 +83,17 @@ public class CrystalCounter implements ClientModInitializer {
 							printList();
 							return 1;
 						})
+						.then(ClientCommandManager.literal("menu").executes(ctx -> {
+							pendingScreen = new CrystalMenuScreen();
+							return 1;
+						}))
+						.then(ClientCommandManager.literal("edit").executes(ctx -> {
+							pendingScreen = new HudEditorScreen(null);
+							return 1;
+						}))
 						.then(ClientCommandManager.literal("reset").executes(ctx -> {
 							resetAll();
 							msg(Component.literal("Alle Crystal-Counts zurückgesetzt.").withStyle(ChatFormatting.GRAY));
-							return 1;
-						}))
-						.then(ClientCommandManager.literal("hud").executes(ctx -> {
-							hudEnabled = !hudEnabled;
-							msg(toggleText("HUD", hudEnabled));
-							return 1;
-						}))
-						.then(ClientCommandManager.literal("nametag").executes(ctx -> {
-							nametagEnabled = !nametagEnabled;
-							msg(toggleText("Nametag-Anzeige", nametagEnabled));
-							return 1;
-						}))
-						.then(ClientCommandManager.literal("death").executes(ctx -> {
-							deathMessages = !deathMessages;
-							msg(toggleText("Tod-Nachrichten", deathMessages));
-							return 1;
-						}))
-						.then(ClientCommandManager.literal("self").executes(ctx -> {
-							countSelf = !countSelf;
-							msg(toggleText("Eigene Crystals zählen", countSelf));
 							return 1;
 						}))
 						.then(ClientCommandManager.literal("get")
@@ -126,7 +122,6 @@ public class CrystalCounter implements ClientModInitializer {
 		for (Player p : level.players()) {
 			if (p.isSpectator() || !p.isAlive()) continue;
 			if (!holdsCrystal(p)) continue;
-			// crystals sit on top of a block, so compare to the crystal's base
 			double d = p.getEyePosition().distanceTo(pos);
 			if (d <= PLACE_REACH && d < bestDist) {
 				best = p;
@@ -134,7 +129,7 @@ public class CrystalCounter implements ClientModInitializer {
 			}
 		}
 		if (best == null) return;
-		if (best == mc.player && !countSelf) return;
+		if (best == mc.player && !CrystalConfig.get().countSelf) return;
 
 		UUID id = best.getUUID();
 		COUNTS.merge(id, 1, Integer::sum);
@@ -148,14 +143,20 @@ public class CrystalCounter implements ClientModInitializer {
 
 	private static void onTick(Minecraft mc) {
 		if (graceTicks > 0) graceTicks--;
-		if (mc.level == null) return;
 
+		if (pendingScreen != null) {
+			mc.setScreen(pendingScreen);
+			pendingScreen = null;
+		}
+		handleKeys(mc);
+
+		if (mc.level == null) return;
 		for (Player p : mc.level.players()) {
 			UUID id = p.getUUID();
 			if (p.isDeadOrDying()) {
 				if (DEAD.add(id)) {
 					Integer count = COUNTS.remove(id);
-					if (deathMessages && count != null && count > 0) {
+					if (CrystalConfig.get().deathMessages && count != null && count > 0) {
 						msg(Component.literal(NAMES.getOrDefault(id, "?")).withStyle(ChatFormatting.WHITE)
 								.append(Component.literal(" ist gestorben nach ").withStyle(ChatFormatting.GRAY))
 								.append(Component.literal(String.valueOf(count)).withStyle(ChatFormatting.LIGHT_PURPLE))
@@ -165,6 +166,27 @@ public class CrystalCounter implements ClientModInitializer {
 			} else {
 				DEAD.remove(id);
 			}
+		}
+	}
+
+	private static void handleKeys(Minecraft mc) {
+		CrystalConfig cfg = CrystalConfig.get();
+		while (Keybinds.OPEN_MENU.consumeClick()) {
+			if (mc.screen == null) mc.setScreen(new CrystalMenuScreen());
+		}
+		while (Keybinds.EDIT_HUD.consumeClick()) {
+			if (mc.screen == null) mc.setScreen(new HudEditorScreen(null));
+		}
+		while (Keybinds.TOGGLE_HUD.consumeClick()) {
+			cfg.hudEnabled = !cfg.hudEnabled;
+			CrystalConfig.save();
+			actionBar(Component.literal("Crystal-HUD: ").withStyle(ChatFormatting.GRAY)
+					.append(cfg.hudEnabled ? Component.literal("AN").withStyle(ChatFormatting.GREEN)
+							: Component.literal("AUS").withStyle(ChatFormatting.RED)));
+		}
+		while (Keybinds.RESET.consumeClick()) {
+			resetAll();
+			actionBar(Component.literal("Crystal-Counts zurückgesetzt").withStyle(ChatFormatting.GRAY));
 		}
 	}
 
@@ -208,16 +230,15 @@ public class CrystalCounter implements ClientModInitializer {
 		}
 	}
 
-	private static Component toggleText(String what, boolean on) {
-		return Component.literal(what + ": ").withStyle(ChatFormatting.GRAY)
-				.append(on ? Component.literal("AN").withStyle(ChatFormatting.GREEN)
-						: Component.literal("AUS").withStyle(ChatFormatting.RED));
-	}
-
 	private static void msg(Component text) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		mc.player.displayClientMessage(
 				Component.literal("[Crystals] ").withStyle(ChatFormatting.DARK_PURPLE).append(text), false);
+	}
+
+	private static void actionBar(Component text) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) mc.player.displayClientMessage(text, true);
 	}
 }
