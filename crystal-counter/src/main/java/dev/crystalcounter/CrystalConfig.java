@@ -40,6 +40,12 @@ public final class CrystalConfig {
 	public float hudOpacity = 0.85f;
 	public int maxEntries = 6;
 
+	// fps widget
+	public boolean fpsEnabled = true;
+	public float fpsX = 1f;
+	public float fpsY = 0f;
+	public float fpsScale = 1f;
+
 	public int accent = 0;
 
 	public static CrystalConfig get() {
@@ -55,6 +61,13 @@ public final class CrystalConfig {
 		hudX = d.hudX;
 		hudY = d.hudY;
 		hudScale = d.hudScale;
+	}
+
+	public void resetFpsLayout() {
+		CrystalConfig d = new CrystalConfig();
+		fpsX = d.fpsX;
+		fpsY = d.fpsY;
+		fpsScale = d.fpsScale;
 	}
 
 	public static void load() {
@@ -86,6 +99,9 @@ public final class CrystalConfig {
 		hudY = clamp01(hudY);
 		hudScale = Math.max(0.5f, Math.min(2f, hudScale));
 		hudOpacity = clamp01(hudOpacity);
+		fpsX = clamp01(fpsX);
+		fpsY = clamp01(fpsY);
+		fpsScale = Math.max(0.5f, Math.min(2f, fpsScale));
 		maxEntries = Math.max(1, Math.min(10, maxEntries));
 	}
 

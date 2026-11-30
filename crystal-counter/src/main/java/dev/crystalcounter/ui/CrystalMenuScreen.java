@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 /** Main settings menu: liquid-glass panel with toggles, sliders, accent colours and hotkeys. */
 public class CrystalMenuScreen extends Screen {
 	private static final int W = 300;
-	private static final int H = 242;
+	private static final int H = 258;
 	private static final int COL_W = 132;
 
 	private final List<Toggle> toggles = new ArrayList<>();
@@ -56,6 +56,7 @@ public class CrystalMenuScreen extends Screen {
 		toggles.add(new Toggle("Eigene mitzählen", () -> c.countSelf, v -> c.countSelf = v));
 		toggles.add(new Toggle("Glas-Hintergrund", () -> c.hudBackground, v -> c.hudBackground = v));
 		toggles.add(new Toggle("Titel im HUD", () -> c.hudTitle, v -> c.hudTitle = v));
+		toggles.add(new Toggle("FPS anzeigen", () -> c.fpsEnabled, v -> c.fpsEnabled = v));
 
 		sliders.add(new Slider("Größe", 0.5, 2.0, 0.05, () -> (double) c.hudScale, v -> c.hudScale = v.floatValue(),
 				v -> Math.round(v * 100) + "%"));
@@ -136,15 +137,15 @@ public class CrystalMenuScreen extends Screen {
 		}
 
 		// action buttons
-		button(g, "HUD verschieben", lx, py + 156, COL_W, 18, mx, my, accent, true);
+		button(g, "HUD verschieben", lx, py + 172, COL_W, 18, mx, my, accent, true);
 		boolean fb = now < resetFeedbackUntil;
-		button(g, fb ? "Zurückgesetzt ✓" : "Counts zurücksetzen", rx, py + 156, COL_W, 18, mx, my, accent, false);
+		button(g, fb ? "Zurückgesetzt ✓" : "Counts zurücksetzen", rx, py + 172, COL_W, 18, mx, my, accent, false);
 
 		// hotkeys
-		section(g, "HOTKEYS", lx, py + 184);
+		section(g, "HOTKEYS", lx, py + 200);
 		for (int i = 0; i < binds.size(); i++) {
 			int bx = i % 2 == 0 ? lx : rx;
-			int by = py + 195 + (i / 2) * 20;
+			int by = py + 211 + (i / 2) * 20;
 			binds.get(i).render(g, bx, by, mx, my, accent, now);
 		}
 
@@ -224,18 +225,18 @@ public class CrystalMenuScreen extends Screen {
 				return true;
 			}
 		}
-		if (Ui.inside(mx, my, lx, py + 156, COL_W, 18)) {
+		if (Ui.inside(mx, my, lx, py + 172, COL_W, 18)) {
 			minecraft.setScreen(new HudEditorScreen(this));
 			return true;
 		}
-		if (Ui.inside(mx, my, rx, py + 156, COL_W, 18)) {
+		if (Ui.inside(mx, my, rx, py + 172, COL_W, 18)) {
 			CrystalCounter.resetAll();
 			resetFeedbackUntil = Ui.millis() + 1500;
 			return true;
 		}
 		for (int i = 0; i < binds.size(); i++) {
 			int bx = i % 2 == 0 ? lx : rx;
-			int by = py + 195 + (i / 2) * 20;
+			int by = py + 211 + (i / 2) * 20;
 			if (Ui.inside(mx, my, bx, by, COL_W, 16)) {
 				listening = binds.get(i);
 				return true;
