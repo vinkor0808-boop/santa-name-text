@@ -19,6 +19,8 @@ public final class OreConfig {
     public boolean debris = true;
     /** Boxen ausblenden, wenn an der Stelle sichtbar Luft/anderer Block ist. */
     public boolean filter = true;
+    /** Menue-Tasten wurden einmalig auf , und ; gesetzt. */
+    public boolean keysMigrated = false;
 
     // Aussehen
     public int diamondColor = 0x33E8FF;

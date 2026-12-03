@@ -21,8 +21,9 @@ import org.slf4j.LoggerFactory;
 public class SantaOreSim implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("santa-oresim");
     private static final String P = "§6[Ancient Finder]§r ";
-    private static KeyBinding toggleKey;
-    private static KeyBinding menuKey;
+    static KeyBinding toggleKey;
+    static KeyBinding menuKey;
+    static KeyBinding menuKey2;
     private static boolean openMenu;
 
     @Override
@@ -32,15 +33,27 @@ public class SantaOreSim implements ClientModInitializer {
         toggleKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding("key.santaoresim.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
         menuKey = KeyBindingHelper.registerKeyBinding(
-                new KeyBinding("key.santaoresim.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
+                new KeyBinding("key.santaoresim.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, category));
+        menuKey2 = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding("key.santaoresim.menu2", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Einmalig auf , und ; umstellen (gespeicherte Tasten aus alten Versionen ueberschreiben)
+            if (!OreConfig.INSTANCE.keysMigrated && client.options != null) {
+                OreConfig.INSTANCE.keysMigrated = true;
+                menuKey.setBoundKey(InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_COMMA));
+                menuKey2.setBoundKey(InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_SEMICOLON));
+                KeyBinding.updateKeysByCode();
+                client.options.write();
+                OreConfig.save();
+            }
             while (toggleKey.wasPressed()) {
                 OreConfig.INSTANCE.enabled = !OreConfig.INSTANCE.enabled;
                 OreConfig.save();
                 msg(client, "ESP " + (OreConfig.INSTANCE.enabled ? "§aAN" : "§cAUS"));
             }
             while (menuKey.wasPressed()) openMenu = true;
+            while (menuKey2.wasPressed()) openMenu = true;
             if (openMenu && client.currentScreen == null) {
                 openMenu = false;
                 client.setScreen(new OreScreen(null));

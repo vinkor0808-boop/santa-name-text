@@ -1,3 +1,8 @@
+## Snows Ancient Finder 1.3.2
+
+- Menu rebuilt in the Snow Crystal style: two columns, round switches, thin sliders, colour dots, hotkey rebinding
+- Menu keys are now **,** and **;** (rebindable in the menu)
+
 ## Snows Ancient Finder 1.3.1
 
 - Menu rebuilt: simpler single page, fixed layout, plain GUI-pixel rendering (no pixel-matrix tricks), fewer elements

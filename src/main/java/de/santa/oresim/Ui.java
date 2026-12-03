@@ -2,16 +2,9 @@ package de.santa.oresim;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Consumer;
-import java.util.function.IntConsumer;
-import java.util.function.Supplier;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.text.Text;
 
 /** Schlichte Glas-Bausteine (nur ganze GUI-Pixel, keine Matrix-Tricks). */
 final class Ui {
@@ -70,7 +63,8 @@ final class Ui {
     }
 
     /** Abgerundetes, kantengeglaettetes Rechteck mit Fuellung und 1px Rand. */
-    static void round(DrawContext ctx, int x, int y, int w, int h, int r, int fill, int border) {
+    static void round(DrawContext ctx, float fx, float fy, float fw, float fh, float fr, int fill, int border) {
+        int x = Math.round(fx), y = Math.round(fy), w = Math.round(fw), h = Math.round(fh), r = Math.round(fr);
         if (w <= 0 || h <= 0) return;
         r = Math.max(1, Math.min(r, Math.min(w, h) / 2));
         boolean hasB = (border >>> 24) != 0;
@@ -115,150 +109,21 @@ final class Ui {
         round(ctx, x, y, w, h, Math.min(6, h / 2), 0x70000000, 0x2AFFFFFF);
     }
 
-    static void text(DrawContext ctx, String s, int x, int y, int color) {
-        ctx.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, s, x, y, color);
+    static void text(DrawContext ctx, String s, float x, float y, int color) {
+        ctx.drawText(MinecraftClient.getInstance().textRenderer, s, Math.round(x), Math.round(y), color, false);
     }
 
-    static void textCentered(DrawContext ctx, String s, int cx, int y, int color) {
-        ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, s, cx, y, color);
+    static void circle(DrawContext ctx, float cx, float cy, float r, int fill) {
+        round(ctx, cx - r, cy - r, r * 2, r * 2, r, fill, 0);
+    }
+
+    static boolean inside(double mx, double my, float x, float y, float w, float h) {
+        return mx >= x && my >= y && mx < x + w && my < y + h;
+    }
+
+    static void textCentered(DrawContext ctx, String s, float cx, float y, int color) {
+        text(ctx, s, cx - textWidth(s) / 2f, y, color);
     }
 
     static int textWidth(String s) { return MinecraftClient.getInstance().textRenderer.getWidth(s); }
-
-    // ------------------------------------------------------------ Widgets
-
-    static final class Btn extends ClickableWidget {
-        private final Supplier<String> label;
-        private final boolean primary;
-        private final Supplier<Integer> accent;
-        private final Runnable action;
-
-        Btn(int x, int y, int w, int h, Supplier<String> label, boolean primary, Supplier<Integer> accent, Runnable action) {
-            super(x, y, w, h, Text.empty());
-            this.label = label;
-            this.primary = primary;
-            this.accent = accent;
-            this.action = action;
-        }
-
-        @Override
-        public void onClick(Click click, boolean doubled) { action.run(); }
-
-        @Override
-        protected void renderWidget(DrawContext ctx, int mx, int my, float delta) {
-            boolean hov = isHovered();
-            int ac = accent.get();
-            int fill = primary ? a(ac, hov ? 0xE6 : 0xBE) : a(0xFFFFFF, hov ? 0x2C : 0x16);
-            int border = primary ? a(mix(ac, 0xFFFFFFFF, 0.5f), 0xB0) : a(0xFFFFFF, hov ? 0x58 : 0x2E);
-            round(ctx, getX(), getY(), getWidth(), getHeight(), 6, fill, border);
-            textCentered(ctx, label.get(), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, TEXT);
-        }
-
-        @Override
-        protected void appendClickableNarrations(NarrationMessageBuilder builder) {}
-    }
-
-    static final class Toggle extends ClickableWidget {
-        private final String name;
-        private final Supplier<Boolean> get;
-        private final Consumer<Boolean> set;
-        private final Supplier<Integer> accent;
-
-        Toggle(int x, int y, int w, int h, String name, Supplier<Boolean> get, Consumer<Boolean> set, Supplier<Integer> accent) {
-            super(x, y, w, h, Text.empty());
-            this.name = name;
-            this.get = get;
-            this.set = set;
-            this.accent = accent;
-        }
-
-        @Override
-        public void onClick(Click click, boolean doubled) { set.accept(!get.get()); }
-
-        @Override
-        protected void renderWidget(DrawContext ctx, int mx, int my, float delta) {
-            boolean on = get.get();
-            round(ctx, getX(), getY(), getWidth(), getHeight(), 6, a(0xFFFFFF, isHovered() ? 0x24 : 0x12), a(0xFFFFFF, 0x2A));
-            int tx = getX() + 6, ty = getY() + (getHeight() - 8) / 2;
-            round(ctx, tx, ty, 16, 8, 4, on ? accent.get() : 0xFF454B57, 0);
-            int kx = on ? tx + 9 : tx + 1;
-            round(ctx, kx, ty + 1, 6, 6, 3, 0xFFFFFFFF, 0);
-            text(ctx, name, tx + 22, getY() + (getHeight() - 8) / 2, on ? TEXT : TEXT_DIM);
-        }
-
-        @Override
-        protected void appendClickableNarrations(NarrationMessageBuilder builder) {}
-    }
-
-    static final class Slider extends ClickableWidget {
-        private final Supplier<String> label;
-        private final int min, max;
-        private final Supplier<Integer> get;
-        private final IntConsumer set;
-        private final Supplier<Integer> accent;
-
-        Slider(int x, int y, int w, int h, int min, int max, Supplier<Integer> get, IntConsumer set,
-               Supplier<String> label, Supplier<Integer> accent) {
-            super(x, y, w, h, Text.empty());
-            this.min = min;
-            this.max = max;
-            this.get = get;
-            this.set = set;
-            this.label = label;
-            this.accent = accent;
-        }
-
-        @Override
-        public void onClick(Click click, boolean doubled) { apply(click.x()); }
-
-        @Override
-        protected void onDrag(Click click, double dx, double dy) { apply(click.x()); }
-
-        private void apply(double mx) {
-            float t = (float) ((mx - getX() - 3) / (getWidth() - 6));
-            t = t < 0 ? 0 : Math.min(t, 1f);
-            set.accept(min + Math.round(t * (max - min)));
-        }
-
-        @Override
-        protected void renderWidget(DrawContext ctx, int mx, int my, float delta) {
-            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-            well(ctx, x, y, w, h);
-            float t = (get.get() - min) / (float) (max - min);
-            int fw = Math.max(h - 4, Math.round((w - 4) * t));
-            round(ctx, x + 2, y + 2, fw, h - 4, 4, a(accent.get(), isHovered() ? 0xD0 : 0xB0), 0);
-            textCentered(ctx, label.get(), x + w / 2, y + (h - 8) / 2, TEXT);
-        }
-
-        @Override
-        protected void appendClickableNarrations(NarrationMessageBuilder builder) {}
-    }
-
-    static final class Swatch extends ClickableWidget {
-        private final int rgb;
-        private final Supplier<Integer> current;
-        private final Runnable action;
-
-        Swatch(int x, int y, int size, int rgb, Supplier<Integer> current, Runnable action) {
-            super(x, y, size, size, Text.empty());
-            this.rgb = rgb;
-            this.current = current;
-            this.action = action;
-        }
-
-        @Override
-        public void onClick(Click click, boolean doubled) { action.run(); }
-
-        @Override
-        protected void renderWidget(DrawContext ctx, int mx, int my, float delta) {
-            boolean sel = (current.get() & 0xFFFFFF) == rgb;
-            int s = getWidth();
-            if (sel) round(ctx, getX() - 2, getY() - 2, s + 4, s + 4, (s + 4) / 2, 0, 0xFFFFFFFF);
-            else if (isHovered()) round(ctx, getX() - 2, getY() - 2, s + 4, s + 4, (s + 4) / 2, 0, 0x80FFFFFF);
-            round(ctx, getX(), getY(), s, s, s / 2, 0xFF000000 | rgb, 0);
-        }
-
-        @Override
-        protected void appendClickableNarrations(NarrationMessageBuilder builder) {}
-    }
 }
