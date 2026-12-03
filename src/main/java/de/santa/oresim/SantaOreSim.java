@@ -24,6 +24,7 @@ public class SantaOreSim implements ClientModInitializer {
     static KeyBinding toggleKey;
     static KeyBinding menuKey;
     static KeyBinding menuKey2;
+    static KeyBinding minerKey;
     private static boolean openMenu;
 
     @Override
@@ -36,6 +37,9 @@ public class SantaOreSim implements ClientModInitializer {
                 new KeyBinding("key.santaoresim.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, category));
         menuKey2 = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding("key.santaoresim.menu2", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, category));
+
+        minerKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding("key.santaoresim.miner", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Einmalig auf , und ; umstellen (gespeicherte Tasten aus alten Versionen ueberschreiben)
@@ -58,7 +62,9 @@ public class SantaOreSim implements ClientModInitializer {
                 openMenu = false;
                 client.setScreen(new OreScreen(null));
             }
+            while (minerKey.wasPressed()) de.santa.oresim.miner.AncientMiner.toggle();
             OreTracker.tick(client);
+            de.santa.oresim.miner.AncientMiner.tick(client);
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
@@ -70,6 +76,10 @@ public class SantaOreSim implements ClientModInitializer {
                             openMenu = true;
                             return 1;
                         }))
+                        .then(ClientCommandManager.literal("miner")
+                                .executes(c -> { de.santa.oresim.miner.AncientMiner.toggle(); return 1; })
+                                .then(ClientCommandManager.literal("on").executes(c -> { de.santa.oresim.miner.AncientMiner.setActive(true); return 1; }))
+                                .then(ClientCommandManager.literal("off").executes(c -> { de.santa.oresim.miner.AncientMiner.setActive(false); return 1; })))
                         .then(ClientCommandManager.literal("on").executes(c -> setEnabled(c, true)))
                         .then(ClientCommandManager.literal("off").executes(c -> setEnabled(c, false)))
                         .then(ClientCommandManager.literal("seed")

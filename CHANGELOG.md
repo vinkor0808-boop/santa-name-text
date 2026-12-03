@@ -1,3 +1,7 @@
+## Snows Ancient Finder 1.4.0
+
+- NEW: **Ancient Miner** (key N, `/ancient miner [on|off]`, menu toggle): walks/digs to the nearest seed-computed ancient debris, avoids lava, eats a golden apple on lava damage, then moves on. Needs a pickaxe and golden apples in the hotbar/inventory. Experimental.
+
 ## Snows Ancient Finder 1.3.2
 
 - Menu rebuilt in the Snow Crystal style: two columns, round switches, thin sliders, colour dots, hotkey rebinding

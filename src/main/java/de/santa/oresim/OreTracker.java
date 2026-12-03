@@ -40,6 +40,12 @@ public final class OreTracker {
 
     public static List<Visible> visible() { return visible; }
 
+    /** Markiert eine Position als abgebaut (z. B. vom Ancient Miner). */
+    public static void markMined(BlockPos p) {
+        MINED.add(p.asLong());
+        forceRebuild = true;
+    }
+
     public static int cachedChunks() { return CACHE.size(); }
 
     public static void reset() {

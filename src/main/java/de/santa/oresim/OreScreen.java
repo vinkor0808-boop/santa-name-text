@@ -61,7 +61,7 @@ public class OreScreen extends Screen {
         binds.clear();
 
         toggles.add(new Toggle("Ancient Finder aktiv", () -> c.enabled, v -> { c.enabled = v; OreConfig.save(); }));
-        toggles.add(new Toggle("Füllung", () -> c.fill, v -> c.fill = v));
+        toggles.add(new Toggle("Ancient Miner (AUTO)", de.santa.oresim.miner.AncientMiner::isActive, v -> de.santa.oresim.miner.AncientMiner.setActive(v)));
         toggles.add(new Toggle("Durch Wände sehen", () -> c.throughWalls, v -> c.throughWalls = v));
         toggles.add(new Toggle("Regenbogen", () -> c.rainbow, v -> c.rainbow = v));
 
