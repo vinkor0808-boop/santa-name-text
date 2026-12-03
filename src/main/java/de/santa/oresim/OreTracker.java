@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
@@ -24,6 +25,11 @@ public final class OreTracker {
     }
 
     private static final Long2ObjectOpenHashMap<Entry> CACHE = new Long2ObjectOpenHashMap<>();
+    /** Positionen, an denen ein Block beobachtet wurde, der danach verschwunden (abgebaut) ist. */
+    private static final LongOpenHashSet MINED = new LongOpenHashSet();
+    /** Positionen, die zuletzt als fester Block (nicht Luft) gesehen wurden. */
+    private static final LongOpenHashSet SEEN_SOLID = new LongOpenHashSet();
+    private static boolean forceRebuild;
     private static volatile List<Visible> visible = List.of();
     private static ClientWorld lastWorld;
     private static long lastSeed;
@@ -64,6 +70,7 @@ public final class OreTracker {
         String settings = cfg.diamonds + "|" + cfg.debris;
         if (world != lastWorld || cfg.seed != lastSeed || !settings.equals(lastSettings)) {
             reset();
+            if (world != lastWorld || cfg.seed != lastSeed) { MINED.clear(); SEEN_SOLID.clear(); }
             lastWorld = world;
             lastSeed = cfg.seed;
             lastSettings = settings;
@@ -103,7 +110,17 @@ public final class OreTracker {
             return Math.abs(cp.x - center.x) > cr + 2 || Math.abs(cp.z - center.z) > cr + 2;
         });
 
-        if (++tick % 5 != 0) return;
+        // Jeden Tick: Boxen in der Naehe pruefen, damit eine abgebaute Box sofort verschwindet
+        List<Visible> near = visible;
+        int n = Math.min(near.size(), 96);
+        for (int i = 0; i < n; i++) {
+            BlockPos p = near.get(i).pos();
+            if (p.getSquaredDistance(client.player.getX(), client.player.getY(), client.player.getZ()) > 24 * 24) break;
+            if (checkMined(p, lookup)) forceRebuild = true;
+        }
+
+        if (!forceRebuild && ++tick % 5 != 0) return;
+        forceRebuild = false;
 
         // Sichtbare Liste neu aufbauen
         double r2 = (double) cfg.radius * cfg.radius;
@@ -115,8 +132,10 @@ public final class OreTracker {
                 double ddz = p.getZ() + 0.5 - client.player.getZ();
                 if (ddx * ddx + ddz * ddz > r2) continue;
                 BlockState state = lookup.get(p.getX(), p.getY(), p.getZ());
+                checkMined(p, lookup);
+                if (MINED.contains(p.asLong())) continue;
                 boolean confirmed = OreSim.isOreBlock(ore.kind(), state);
-                // Rein nach Seed: es wird nie etwas ausgeblendet.
+                // Nach Seed: ausgeblendet wird nur, was man tatsaechlich abgebaut hat (fester Block -> Luft).
                 list.add(new Visible(p, ore.kind(), confirmed));
             }
         }
@@ -124,6 +143,17 @@ public final class OreTracker {
         list.sort(Comparator.comparingDouble(v -> v.pos().getSquaredDistance(px, py, pz)));
         if (list.size() > 8000) list = new ArrayList<>(list.subList(0, 8000));
         visible = List.copyOf(list);
+    }
+
+    /** Merkt sich abgebaute Bloecke: erst als fester Block gesehen, dann Luft. Gibt true bei neu abgebaut. */
+    private static boolean checkMined(BlockPos p, OreSim.StateLookup lookup) {
+        long key = p.asLong();
+        if (MINED.contains(key)) return false;
+        BlockState st = lookup.get(p.getX(), p.getY(), p.getZ());
+        if (st == null) return false;
+        if (!st.isAir()) { SEEN_SOLID.add(key); return false; }
+        if (SEEN_SOLID.contains(key)) { MINED.add(key); return true; }
+        return false;
     }
 
     private static boolean areaLoaded(ClientWorld world, int cx, int cz) {

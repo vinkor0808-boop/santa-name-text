@@ -1,3 +1,8 @@
+## Santa OreSim 1.2.1
+
+- Boxes now disappear when you mine the block inside them (a block that was solid and turns into air is hidden)
+- Still purely seed-based otherwise: nothing is hidden just because the server shows a different block (anti-xray / wrong seed)
+
 ## Santa OreSim 1.2.0
 
 - Menu now has two tabs: **General** and **Colors**
