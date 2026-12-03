@@ -1,3 +1,7 @@
+## Snows Ancient Finder 1.3.1
+
+- Menu rebuilt: simpler single page, fixed layout, plain GUI-pixel rendering (no pixel-matrix tricks), fewer elements
+
 ## Snows Ancient Finder 1.3.0
 
 - Renamed to **Snows Ancient Finder**, now ancient debris only (diamonds removed)
