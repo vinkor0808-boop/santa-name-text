@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "santaoresim",
   "version": "${version}",
-  "name": "Santa OreSim",
-  "description": "Seed-based ore finder for diamonds and ancient debris. Calculates ore positions from the world seed and highlights them. Settings menu via Mod Menu, the O key or /oresim menu.",
+  "name": "Snows Ancient Finder",
+  "description": "Seed-based ancient debris finder. Calculates ancient debris positions from the world seed and highlights them. Settings menu via Mod Menu, the O key or /ancient menu.",
   "authors": ["Santa"],
   "contact": {
     "sources": "https://github.com/vinkor0808-boop/santa-name-text/tree/oresim",

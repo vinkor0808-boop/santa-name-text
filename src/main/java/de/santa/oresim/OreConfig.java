@@ -15,7 +15,7 @@ public final class OreConfig {
     public boolean hasSeed = true;
     public long seed = -5746398532788178098L;
     public int radius = 100;
-    public boolean diamonds = true;
+    public boolean diamonds = false;
     public boolean debris = true;
     /** Boxen ausblenden, wenn an der Stelle sichtbar Luft/anderer Block ist. */
     public boolean filter = true;
@@ -42,6 +42,9 @@ public final class OreConfig {
         } catch (Exception e) {
             SantaOreSim.LOGGER.warn("Config konnte nicht geladen werden", e);
         }
+        // Snows Ancient Finder sucht nur Ancient Debris
+        INSTANCE.diamonds = false;
+        INSTANCE.debris = true;
         INSTANCE.radius = Math.max(16, Math.min(256, INSTANCE.radius));
         INSTANCE.fillOpacity = Math.max(0, Math.min(100, INSTANCE.fillOpacity));
         INSTANCE.lineWidth = Math.max(10, Math.min(60, INSTANCE.lineWidth));

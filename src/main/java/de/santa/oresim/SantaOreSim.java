@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 
 public class SantaOreSim implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("santa-oresim");
-    private static final String P = "§b[OreSim]§r ";
+    private static final String P = "§6[Ancient Finder]§r ";
     private static KeyBinding toggleKey;
     private static KeyBinding menuKey;
     private static boolean openMenu;
@@ -48,8 +48,9 @@ public class SantaOreSim implements ClientModInitializer {
             OreTracker.tick(client);
         });
 
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-                ClientCommandManager.literal("oresim")
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            var node = dispatcher.register(
+                ClientCommandManager.literal("ancient")
                         .executes(SantaOreSim::info)
                         .then(ClientCommandManager.literal("menu").executes(c -> {
                             // Erst im naechsten Tick oeffnen, sonst schliesst der Chat das Menue sofort wieder
@@ -74,23 +75,13 @@ public class SantaOreSim implements ClientModInitializer {
                                     feedback(c, "Radius: §e" + OreConfig.INSTANCE.radius + " Bloecke");
                                     return 1;
                                 })))
-                        .then(ClientCommandManager.literal("diamonds").executes(c -> {
-                            OreConfig.INSTANCE.diamonds = !OreConfig.INSTANCE.diamonds;
-                            OreConfig.save();
-                            feedback(c, "Diamanten " + onOff(OreConfig.INSTANCE.diamonds));
-                            return 1;
-                        }))
-                        .then(ClientCommandManager.literal("debris").executes(c -> {
-                            OreConfig.INSTANCE.debris = !OreConfig.INSTANCE.debris;
-                            OreConfig.save();
-                            feedback(c, "Ancient Debris " + onOff(OreConfig.INSTANCE.debris));
-                            return 1;
-                        }))
                         .then(ClientCommandManager.literal("reload").executes(c -> {
                             OreTracker.reset();
                             feedback(c, "Neu berechnet.");
                             return 1;
-                        }))));
+                        })));
+            dispatcher.register(ClientCommandManager.literal("oresim").executes(SantaOreSim::info).redirect(node));
+        });
     }
 
     private static int setEnabled(CommandContext<FabricClientCommandSource> c, boolean on) {
@@ -103,11 +94,11 @@ public class SantaOreSim implements ClientModInitializer {
     private static int info(CommandContext<FabricClientCommandSource> c) {
         OreConfig cfg = OreConfig.INSTANCE;
         feedback(c, "ESP " + onOff(cfg.enabled) + "§r | Seed §e" + cfg.seed + "§r | Radius §e" + cfg.radius
-                + "§r | Diamanten " + onOff(cfg.diamonds) + "§r | Debris " + onOff(cfg.debris));
+                );
         if (OreSim.error() != null) feedback(c, "§cFehler: " + OreSim.error());
         else if (!OreSim.isReady()) feedback(c, "Wird initialisiert...");
         else feedback(c, "§7" + OreTracker.visible().size() + " Boxen, " + OreTracker.cachedChunks() + " Chunks | " + OreSim.indexInfo());
-        feedback(c, "§7/oresim menu|on|off|seed <seed>|radius <16-256>|diamonds|debris|reload");
+        feedback(c, "§7/ancient menu|on|off|seed <seed>|radius <16-256>|reload");
         return 1;
     }
 

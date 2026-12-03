@@ -1,3 +1,9 @@
+## Snows Ancient Finder 1.3.0
+
+- Renamed to **Snows Ancient Finder**, now ancient debris only (diamonds removed)
+- New liquid-glass menu: smooth rounded corners at every GUI scale, single clean page, drag sliders, colour dots + hex
+- Command is now `/ancient` (`/oresim` still works)
+
 ## Santa OreSim 1.2.1
 
 - Boxes now disappear when you mine the block inside them (a block that was solid and turns into air is hidden)

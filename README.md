@@ -1,4 +1,4 @@
-# Santa OreSim
+# Snows Ancient Finder
 
 Client-side Fabric mod for **Minecraft 1.21.11** that calculates where diamonds and ancient debris generate from the world seed and highlights those positions with boxes.
 
