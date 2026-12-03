@@ -1,3 +1,8 @@
+## Snows Ancient Finder 1.4.1
+
+- Miner prefers an item named "Drill"/"Bohrer" in the hotbar (falls back to best pickaxe)
+- Human-like aiming (smooth head turns, waits until aimed), short random pauses between blocks, no extra swings
+
 ## Snows Ancient Finder 1.4.0
 
 - NEW: **Ancient Miner** (key N, `/ancient miner [on|off]`, menu toggle): walks/digs to the nearest seed-computed ancient debris, avoids lava, eats a golden apple on lava damage, then moves on. Needs a pickaxe and golden apples in the hotbar/inventory. Experimental.

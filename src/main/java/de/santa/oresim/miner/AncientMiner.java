@@ -245,8 +245,8 @@ public final class AncientMiner {
 
         // Weg frei: laufen
         Vec3d center = new Vec3d(nx + 0.5, p.getY(), nz + 0.5);
-        lookAt(p, new Vec3d(center.x, p.getEyeY() - 0.2, center.z));
-        c.options.forwardKey.setPressed(true);
+        boolean ok = lookAt(p, new Vec3d(center.x, p.getEyeY() - 0.2, center.z));
+        c.options.forwardKey.setPressed(ok);
         c.options.jumpKey.setPressed(ny > fy && p.isOnGround());
         c.options.sneakKey.setPressed(false);
         if (!moved) {
@@ -277,6 +277,7 @@ public final class AncientMiner {
         if (st.isAir()) {
             OreTracker.markMined(target);
             mined++;
+            pause = 3 + RND.nextInt(6);
             state = S.COLLECT;
             collectTicks = 0;
             c.interactionManager.cancelBlockBreaking();
@@ -314,21 +315,34 @@ public final class AncientMiner {
     /** Baut einen Block ab (Werkzeug waehlen, zielen, schlagen). false = nicht moeglich. */
     private static boolean breakBlock(MinecraftClient c, ClientPlayerEntity p, ClientWorld w, BlockPos pos, BlockState st) {
         if (!selectTool(p, st)) {
-            say(c, "§cKeine passende Spitzhacke in der Hotbar (Diamant/Netherit) – Miner gestoppt");
+            say(c, "§cKein Drill/keine passende Spitzhacke in der Hotbar – Miner gestoppt");
             setActive(false);
             return false;
         }
         Vec3d ctr = Vec3d.ofCenter(pos);
-        lookAt(p, ctr);
+        boolean aimed = lookAt(p, ctr);
+        if (!aimed) { c.interactionManager.cancelBlockBreaking(); return true; }
+        if (pause > 0) { pause--; return true; }
         Vec3d e = p.getEyePos();
         Direction side = Direction.getFacing(e.x - ctr.x, e.y - ctr.y, e.z - ctr.z);
         c.interactionManager.updateBlockBreakingProgress(pos, side);
-        p.swingHand(Hand.MAIN_HAND);
         return true;
     }
 
+    private static boolean isDrill(ItemStack s) {
+        if (s.isEmpty()) return false;
+        String n = s.getName().getString().toLowerCase();
+        return n.contains("drill") || n.contains("bohrer");
+    }
+
+    /** Waehlt Bohrer ("Drill"/"Bohrer" im Namen) bevorzugt, sonst die beste passende Spitzhacke. */
     private static boolean selectTool(ClientPlayerEntity p, BlockState st) {
         PlayerInventory inv = p.getInventory();
+        int cur = inv.getSelectedSlot();
+        if (isDrill(inv.getStack(cur))) return true;
+        for (int i = 0; i < 9; i++) {
+            if (isDrill(inv.getStack(i))) { inv.setSelectedSlot(i); return true; }
+        }
         boolean needTool = st.isOf(Blocks.ANCIENT_DEBRIS);
         int bestSlot = -1;
         float bestSpeed = 1.0f;
@@ -339,8 +353,8 @@ public final class AncientMiner {
             float sp = s.getMiningSpeedMultiplier(st);
             if (sp > bestSpeed) { bestSpeed = sp; bestSlot = i; }
         }
-        if (bestSlot < 0) return !needTool; // fuer Netherrack reicht auch die Hand
-        if (inv.getSelectedSlot() != bestSlot) inv.setSelectedSlot(bestSlot);
+        if (bestSlot < 0) return !needTool || inv.getStack(cur).isSuitableFor(st);
+        if (cur != bestSlot) inv.setSelectedSlot(bestSlot);
         return true;
     }
 
@@ -404,12 +418,26 @@ public final class AncientMiner {
 
     // ------------------------------------------------------------------ Hilfen
 
-    private static void lookAt(ClientPlayerEntity p, Vec3d t) {
+    private static final java.util.Random RND = new java.util.Random();
+    private static int pause;
+
+    /** Dreht den Kopf schrittweise (menschlich) zum Ziel. Gibt true zurueck, wenn der Blick nah genug am Ziel ist. */
+    private static boolean lookAt(ClientPlayerEntity p, Vec3d t) {
         Vec3d e = p.getEyePos();
         double dx = t.x - e.x, dy = t.y - e.y, dz = t.z - e.z;
         double h = Math.sqrt(dx * dx + dz * dz);
-        p.setYaw((float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0));
-        p.setPitch((float) -Math.toDegrees(Math.atan2(dy, h)));
+        float ty = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float tp = (float) -Math.toDegrees(Math.atan2(dy, h));
+        float dyaw = net.minecraft.util.math.MathHelper.wrapDegrees(ty - p.getYaw());
+        float dpitch = tp - p.getPitch();
+        float maxStep = 9f + RND.nextFloat() * 5f;
+        float sy = Math.max(-maxStep, Math.min(maxStep, dyaw * 0.45f + Math.signum(dyaw) * 1.5f));
+        float sp = Math.max(-maxStep, Math.min(maxStep, dpitch * 0.45f + Math.signum(dpitch) * 1.0f));
+        if (Math.abs(dyaw) < 1.5f) sy = dyaw;
+        if (Math.abs(dpitch) < 1.0f) sp = dpitch;
+        p.setYaw(p.getYaw() + sy);
+        p.setPitch(net.minecraft.util.math.MathHelper.clamp(p.getPitch() + sp, -90f, 90f));
+        return Math.abs(dyaw) < 6f && Math.abs(dpitch) < 6f;
     }
 
     private static void releaseMove(MinecraftClient c) {
