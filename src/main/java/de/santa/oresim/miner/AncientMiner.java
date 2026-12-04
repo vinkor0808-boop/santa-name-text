@@ -68,9 +68,9 @@ public final class AncientMiner {
         if (on == active) return;
         active = on;
         reset();
-        if (on) mined = 0;
+        if (on) { mined = 0; toolSlot = c.player != null ? c.player.getInventory().getSelectedSlot() : -1; }
         if (!on) releaseKeys(c);
-        say(c, on ? "§aAN§r – Taste erneut drücken zum Stoppen" : "§cAUS");
+        say(c, on ? "§aAN§r – nutzt das Item in deiner Hand (Drill) – Taste erneut zum Stoppen" : "§cAUS");
     }
 
     public static void toggle() { setActive(!active); }
@@ -329,32 +329,13 @@ public final class AncientMiner {
         return true;
     }
 
-    private static boolean isDrill(ItemStack s) {
-        if (s.isEmpty()) return false;
-        String n = s.getName().getString().toLowerCase();
-        return n.contains("drill") || n.contains("bohrer");
-    }
+    private static int toolSlot = -1;
 
-    /** Waehlt Bohrer ("Drill"/"Bohrer" im Namen) bevorzugt, sonst die beste passende Spitzhacke. */
+    /** Benutzt immer den Slot, in dem beim Start der Bohrer (das gehaltene Item) lag. Kein Wechsel, keine Pruefung. */
     private static boolean selectTool(ClientPlayerEntity p, BlockState st) {
         PlayerInventory inv = p.getInventory();
-        int cur = inv.getSelectedSlot();
-        if (isDrill(inv.getStack(cur))) return true;
-        for (int i = 0; i < 9; i++) {
-            if (isDrill(inv.getStack(i))) { inv.setSelectedSlot(i); return true; }
-        }
-        boolean needTool = st.isOf(Blocks.ANCIENT_DEBRIS);
-        int bestSlot = -1;
-        float bestSpeed = 1.0f;
-        for (int i = 0; i < 9; i++) {
-            ItemStack s = inv.getStack(i);
-            if (s.isEmpty()) continue;
-            if (needTool && !s.isSuitableFor(st)) continue;
-            float sp = s.getMiningSpeedMultiplier(st);
-            if (sp > bestSpeed) { bestSpeed = sp; bestSlot = i; }
-        }
-        if (bestSlot < 0) return !needTool || inv.getStack(cur).isSuitableFor(st);
-        if (cur != bestSlot) inv.setSelectedSlot(bestSlot);
+        if (toolSlot < 0 || toolSlot > 8) toolSlot = inv.getSelectedSlot();
+        if (inv.getSelectedSlot() != toolSlot) inv.setSelectedSlot(toolSlot);
         return true;
     }
 

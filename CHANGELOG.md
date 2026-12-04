@@ -1,3 +1,7 @@
+## Snows Ancient Finder 1.4.2
+
+- Miner now always uses the item you hold when starting it (your drill), never switches tools
+
 ## Snows Ancient Finder 1.4.1
 
 - Miner prefers an item named "Drill"/"Bohrer" in the hotbar (falls back to best pickaxe)
