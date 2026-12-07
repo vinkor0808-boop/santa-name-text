@@ -1,3 +1,7 @@
+## Snows Ancient Finder 1.4.3
+
+- Miner accounts for the 3x3 drill: avoids lava within 2 blocks of anything it breaks, skips ores with lava next to them
+
 ## Snows Ancient Finder 1.4.2
 
 - Miner now always uses the item you hold when starting it (your drill), never switches tools

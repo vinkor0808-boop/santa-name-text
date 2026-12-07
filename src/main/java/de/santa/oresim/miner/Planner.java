@@ -46,12 +46,21 @@ public final class Planner {
                 || g.lava(x, y + 1, z) || g.lava(x, y - 1, z) || g.lava(x, y, z + 1) || g.lava(x, y, z - 1);
     }
 
+    /** Lava irgendwo im Wuerfel mit Radius r um die Zelle. */
+    public static boolean lavaCube(Grid g, int x, int y, int z, int r) {
+        for (int dx = -r; dx <= r; dx++)
+            for (int dy = -r; dy <= r; dy++)
+                for (int dz = -r; dz <= r; dz++)
+                    if (g.lava(x + dx, y + dy, z + dz)) return true;
+        return false;
+    }
+
     /** Kosten, um eine Zelle (Fuss oder Kopf) zu betreten; INF = verboten. */
     private static double cell(Grid g, int x, int y, int z, int tx, int ty, int tz) {
         if (x == tx && y == ty && z == tz) return INF; // das Erz selbst gehoert nicht zum Weg
         if (!g.loaded(x, y, z)) return INF;
         if (g.danger(x, y, z) || lavaNear(g, x, y, z)) return INF;
-        if (g.solid(x, y, z)) return g.breakable(x, y, z) ? BREAK : INF;
+        if (g.solid(x, y, z)) return g.breakable(x, y, z) && !lavaCube(g, x, y, z, 1) ? BREAK : INF; // Drill baut 3x3: Nachbarn werden mit abgebaut
         return 0;
     }
 

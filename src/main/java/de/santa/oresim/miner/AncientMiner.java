@@ -233,7 +233,7 @@ public final class AncientMiner {
             if (st.getCollisionShape(w, cp).isEmpty()) continue;
             // dieser Block muss weg
             releaseMove(c);
-            if (Planner.lavaNear(grid(w), cc[0], cc[1], cc[2])) {
+            if (Planner.lavaCube(grid(w), cc[0], cc[1], cc[2], 2)) { // Drill 3x3: Lava bis 2 Bloecke Abstand meiden
                 if (++replans > 6) { skipTarget(c, "Lava neben dem Tunnel"); return; }
                 replanPath(c, p, w);
                 return;
@@ -288,6 +288,7 @@ public final class AncientMiner {
             if (++mineWait > 25) skipTarget(c, "dort ist kein Ancient Debris (Seed/Anti-Xray)");
             return;
         }
+        if (Planner.lavaCube(grid(w), target.getX(), target.getY(), target.getZ(), 2)) { skipTarget(c, "Lava neben dem Erz (Drill baut 3x3)"); return; }
         Vec3d center = Vec3d.ofCenter(target);
         if (p.getEyePos().distanceTo(center) > REACH) {
             path = null;
