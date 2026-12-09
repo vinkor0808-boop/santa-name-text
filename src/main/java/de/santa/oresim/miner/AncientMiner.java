@@ -41,6 +41,10 @@ public final class AncientMiner {
     private static List<long[]> path;
     private static int idx;
     private static final LongOpenHashSet SKIP = new LongOpenHashSet();
+    /** Bloecke, die sich nicht abbauen liessen (Ghost-Blocks: Client sieht Block, Server nicht). */
+    private static final LongOpenHashSet BAD = new LongOpenHashSet();
+    private static long breakKey = Long.MIN_VALUE;
+    private static int breakTicks;
 
     private static int stuck, replans, mineWait, collectTicks, eatTicks, eatCooldown, idleTicks, validateTick;
     private static boolean eating;
@@ -68,7 +72,7 @@ public final class AncientMiner {
         if (on == active) return;
         active = on;
         reset();
-        if (on) { mined = 0; toolSlot = c.player != null ? c.player.getInventory().getSelectedSlot() : -1; }
+        if (on) { BAD.clear(); mined = 0; toolSlot = c.player != null ? c.player.getInventory().getSelectedSlot() : -1; }
         if (!on) releaseKeys(c);
         say(c, on ? "§aAN§r – nutzt das Item in deiner Hand (Drill) – Taste erneut zum Stoppen" : "§cAUS");
     }
@@ -320,6 +324,17 @@ public final class AncientMiner {
             setActive(false);
             return false;
         }
+        // Ghost-Block-Erkennung: laesst sich der Block nicht in angemessener Zeit abbauen, gilt er als kaputt
+        if (pos.asLong() != breakKey) { breakKey = pos.asLong(); breakTicks = 0; }
+        if (++breakTicks > 110) {
+            breakKey = Long.MIN_VALUE;
+            c.interactionManager.cancelBlockBreaking();
+            BAD.add(pos.asLong());
+            if (pos.equals(target)) skipTarget(c, "Block laesst sich nicht abbauen (Ghost-Block?)");
+            else if (++replans > 10) skipTarget(c, "zu viele Ghost-Bloecke auf dem Weg");
+            else { say(c, "§7Ghost-Block bei " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " – weiche aus"); replanPath(c, p, w); }
+            return false;
+        }
         Vec3d ctr = Vec3d.ofCenter(pos);
         boolean aimed = lookAt(p, ctr);
         if (!aimed) { c.interactionManager.cancelBlockBreaking(); return true; }
@@ -478,6 +493,7 @@ public final class AncientMiner {
             @Override
             public boolean breakable(int x, int y, int z) {
                 if (!loaded(x, y, z)) return false;
+                if (BAD.contains(((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | ((long) y & 0xFFFL))) return false;
                 BlockState s = at(x, y, z);
                 if (s.isOf(Blocks.OBSIDIAN) || s.isOf(Blocks.CRYING_OBSIDIAN) || s.isOf(Blocks.RESPAWN_ANCHOR)
                         || s.isOf(Blocks.SPAWNER) || s.isOf(Blocks.CHEST) || s.isOf(Blocks.ENDER_CHEST)) return false;

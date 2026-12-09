@@ -1,3 +1,7 @@
+## Snows Ancient Finder 1.4.4
+
+- Miner detects ghost blocks (block that cannot be broken within ~5 s): marks them bad, routes around them or skips the ore
+
 ## Snows Ancient Finder 1.4.3
 
 - Miner accounts for the 3x3 drill: avoids lava within 2 blocks of anything it breaks, skips ores with lava next to them
