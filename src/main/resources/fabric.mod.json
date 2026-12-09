@@ -1,29 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "santaoresim",
+  "id": "skelesp",
   "version": "${version}",
-  "name": "Snows Ancient Finder",
-  "description": "Seed-based ancient debris finder. Calculates ancient debris positions from the world seed and highlights them. Settings menu via Mod Menu, the , or ; key or /ancient menu.",
+  "name": "Skeleton Spawner ESP",
+  "description": "ESP only for skeleton spawners: box through walls, mob + distance + activation-range label and range ring. Also catches spawners the server hides (via chunk / block entity packets).",
   "authors": ["Santa"],
-  "contact": {
-    "sources": "https://github.com/vinkor0808-boop/santa-name-text/tree/oresim",
-    "issues": "https://github.com/vinkor0808-boop/santa-name-text/issues"
-  },
   "license": "MIT",
-  "icon": "assets/santaoresim/icon.png",
   "environment": "client",
-  "entrypoints": {
-    "client": ["de.santa.oresim.SantaOreSim"],
-    "modmenu": ["de.santa.oresim.ModMenuIntegration"]
-  },
-  "mixins": ["santaoresim.mixins.json"],
-  "depends": {
-    "fabricloader": ">=0.17.3",
-    "fabric-api": "*",
-    "minecraft": "~1.21.11",
-    "java": ">=21"
-  },
-  "suggests": {
-    "modmenu": "*"
-  }
+  "entrypoints": { "client": ["de.santa.skelesp.SkeletonSpawnerEsp"] },
+  "mixins": ["skelesp.mixins.json"],
+  "depends": { "fabricloader": ">=0.17.3", "fabric-api": "*", "minecraft": "~1.21.11", "java": ">=21" }
 }

@@ -1,8 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "de.santa.oresim.mixin",
+  "package": "de.santa.skelesp.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["WorldRendererMixin"],
+  "client": ["WorldRendererMixin", "NetworkHandlerMixin"],
   "injectors": { "defaultRequire": 1 }
 }
