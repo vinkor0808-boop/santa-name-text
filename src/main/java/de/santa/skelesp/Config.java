@@ -17,7 +17,7 @@ public final class Config {
     public boolean ring = true;
     public boolean throughWalls = true;
     public int range = 128;
-    public int color = 0xE8E8E8;
+    public int color = 0x3478F6; // Santa-Client-Akzentfarbe
     public int fillOpacity = 20;
 
     public static Config INSTANCE = new Config();
