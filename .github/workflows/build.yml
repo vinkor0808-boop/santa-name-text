@@ -34,6 +34,15 @@ jobs:
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee build.log
 
+      - name: Gizmo-API anzeigen
+        if: always()
+        run: |
+          find / -name '*.jar' -path '*loom*' 2>/dev/null | grep -i minecraft | head -10
+          J=$(find / -name '*.jar' -path '*loom*' 2>/dev/null | grep -i 'minecraft' | grep -i 'merged\|mapped\|named' | head -1)
+          echo "USING $J"
+          CL=$(unzip -Z1 "$J" | grep -E '^net/minecraft/world/debug/gizmo/' | sed 's/\.class$//' | tr '/' '.')
+          javap -p -cp "$J" $CL 2>&1 | head -250
+
       - name: Fehler anzeigen
         if: failure()
         run: |
