@@ -4,9 +4,24 @@
   "version": "${version}",
   "name": "Sky Lyrics",
   "description": "Shows synced lyrics of the song playing on your PC (Spotify, browser, any Windows media player) in the game HUD. Lyrics are loaded live from lrclib.net.",
-  "authors": ["Santa"],
+  "authors": [
+    "Santa"
+  ],
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["de.santa.lyrics.SkyLyrics"] },
-  "depends": { "fabricloader": ">=0.17.3", "fabric-api": "*", "minecraft": "~1.21.11", "java": ">=21" }
+  "entrypoints": {
+    "client": [
+      "de.santa.lyrics.SkyLyrics",
+      "de.santa.lyrics.SkySetup"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  },
+  "mixins": [
+    "skylyrics.mixins.json"
+  ]
 }

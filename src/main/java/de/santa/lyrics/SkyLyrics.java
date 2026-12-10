@@ -67,6 +67,7 @@ public class SkyLyrics implements ClientModInitializer {
         Config cfg = Config.INSTANCE;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (!cfg.enabled || mc.player == null || mc.options.hudHidden) return;
+        if (SkyConfig.INSTANCE.enabled) return; // Himmels-Anzeige aktiv: kein HUD-Duplikat
         if (Media.title.isEmpty() || !Media.playing) return;
         TextRenderer tr = mc.textRenderer;
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
