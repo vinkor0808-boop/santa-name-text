@@ -40,8 +40,7 @@ jobs:
           find / -name '*.jar' -path '*loom*' 2>/dev/null | grep -i minecraft | head -10
           J=$(find / -name '*.jar' -path '*loom*' 2>/dev/null | grep -i 'minecraft' | grep -i 'merged\|mapped\|named' | head -1)
           echo "USING $J"
-          CL=$(unzip -Z1 "$J" | grep -E '^net/minecraft/world/debug/gizmo/' | sed 's/\.class$//' | tr '/' '.')
-          javap -p -cp "$J" $CL 2>&1 | head -250
+          javap -p -cp "$J" 'net.minecraft.world.debug.gizmo.TextGizmo$Style' 'net.minecraft.client.render.DrawStyle' 2>&1 | head -80
 
       - name: Fehler anzeigen
         if: failure()
