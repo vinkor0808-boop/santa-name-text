@@ -1,9 +1,9 @@
-name: Build Skeleton Spawner ESP
+name: Build Sky Lyrics
 
 on:
   push:
     tags:
-      - 'skelesp-v*'
+      - 'lyrics-v*'
     branches:
       - '**'
   pull_request:
@@ -44,7 +44,7 @@ jobs:
       - name: JAR hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: Skeleton-Spawner-ESP
+          name: Sky-Lyrics
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
@@ -54,9 +54,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="skelesp-build-${GITHUB_RUN_NUMBER}"
+          TAG="lyrics-build-${GITHUB_RUN_NUMBER}"
           JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
-          gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "Skeleton Spawner ESP Build ${GITHUB_RUN_NUMBER}" --notes "Automatischer Build" --prerelease
+          gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "Sky Lyrics Build ${GITHUB_RUN_NUMBER}" --notes "Automatischer Build" --prerelease
 
       - name: Offizielles Release veröffentlichen
         if: startsWith(github.ref, 'refs/tags/oresim-v')

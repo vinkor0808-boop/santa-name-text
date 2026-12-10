@@ -1,6 +1,5 @@
-# Skeleton Spawner ESP
+# Sky Lyrics
 
-Fabric mod (MC 1.21.11): ESP only for skeleton spawners.
-Box through walls, label (mob, distance, activation range), range ring. Catches spawners the server hides via chunk/block-entity packets.
+Shows synced lyrics of the song currently playing on your Windows PC in the Minecraft HUD (Spotify, browser, any player that reports to Windows media controls). Lyrics are fetched live from lrclib.net.
 
-Command: `/skelespawner on|off|all|labels|ring|range <16-256>`; keybind in Controls.
+Commands: `/lyrics on|off|title|top|offset <ms>`.

@@ -1,13 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "skelesp",
+  "id": "skylyrics",
   "version": "${version}",
-  "name": "Skeleton Spawner ESP",
-  "description": "ESP only for skeleton spawners: box through walls, mob + distance + activation-range label and range ring. Also catches spawners the server hides (via chunk / block entity packets).",
+  "name": "Sky Lyrics",
+  "description": "Shows synced lyrics of the song playing on your PC (Spotify, browser, any Windows media player) in the game HUD. Lyrics are loaded live from lrclib.net.",
   "authors": ["Santa"],
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["de.santa.skelesp.SkeletonSpawnerEsp"] },
-  "mixins": ["skelesp.mixins.json"],
+  "entrypoints": { "client": ["de.santa.lyrics.SkyLyrics"] },
   "depends": { "fabricloader": ">=0.17.3", "fabric-api": "*", "minecraft": "~1.21.11", "java": ">=21" }
 }
